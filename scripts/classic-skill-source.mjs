@@ -80,14 +80,24 @@ export function classicNumericVersion(key) {
   return historicalForms[key]?.version || "3.15.5";
 }
 
+// OP.GG may omit the Jade resource suffix without changing the spell.
+function matchesIcon(url, stem) {
+  const file = url?.split(/[?#]/, 1)[0].split("/").pop();
+  const base = stem.replace(/\.project_jade$/, "");
+  if (!file?.startsWith(base)) return false;
+  const suffix = file.slice(base.length);
+  return /^(?:\.project_jade(?:_\d+_\d+)?)?\.png$/.test(suffix)
+    || (base.startsWith("jade_talon") && suffix === ".project_jade_talon.png");
+}
+
 export function validateHistoricalForm(key, detail, historicalChampion) {
   const form = historicalForms[key];
   if (!form) return;
   const iconsMatch = form.iconStems
     ? detail.abilities?.length === 5 && form.iconStems.every((stem, index) =>
       detail.abilities[index]?.key === ["P", "Q", "W", "E", "R"][index]
-      && detail.abilities[index]?.imageUrl?.includes(stem))
-    : detail.abilities?.find(ability => ability.key === "Q")?.imageUrl?.includes(form.iconStem);
+      && matchesIcon(detail.abilities[index]?.imageUrl, stem))
+    : matchesIcon(detail.abilities?.find(ability => ability.key === "Q")?.imageUrl, form.iconStem);
   if (!iconsMatch
     || historicalChampion.spells?.some((spell, index) => spell.id !== form.spellIds[index] || spell.maxrank !== form.maxRanks[index])
     || historicalChampion.spells?.length !== form.spellIds.length) {

@@ -91,6 +91,16 @@ test("全部英雄默认加点合法，卡尔玛六级 Q/W/E 且 R 不消耗技�
   assert.equal(isValidSkillPlan([]), false);
 });
 
+test("经典图标兼容无 Jade 后缀的资源，但不得用路径、查询串或近似文件名冒充", () => {
+  const historical = { spells: ["MordekaiserMaceOfSpades", "MordekaiserCreepingDeathCast", "MordekaiserSyphonOfDestruction", "MordekaiserChildrenOfTheGrave"].map((id, i) => ({ id, maxrank: i === 3 ? 3 : 5 })) };
+  const check = imageUrl => validateHistoricalForm("Mordekaiser", { abilities: [{ key: "Q", imageUrl }] }, historical);
+  const base = "mordekaisermaceofspades";
+  for (const suffix of [".png", ".project_jade.png", ".project_jade_16_18.png?v=1"]) check("/icons/" + base + suffix);
+  for (const path of [base + ".project_jade/modern.png", "modern.png?" + base + ".project_jade.png", base + ".project_jade_modern.png", base + "2.png", undefined]) {
+    assert.throws(() => check(path), /historical form differs/);
+  }
+});
+
 test("16.21 新英雄的旧版技能身份不得被现代重做技能替代", () => {
   for (const [key, spellIds, iconStem] of [
     ["Mordekaiser", ["MordekaiserMaceOfSpades", "MordekaiserCreepingDeathCast", "MordekaiserSyphonOfDestruction", "MordekaiserChildrenOfTheGrave"], "mordekaisermaceofspades.project_jade"],
